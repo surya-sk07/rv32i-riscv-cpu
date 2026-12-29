@@ -1,0 +1,37 @@
+# Icarus Verilog simulation outputs
+*.vvp
+*.vpi
+*.lxt
+*.lxt2
+*.fst
+*.vcd
+simv
+simv.daidir/
+csrc/
+
+# GTKWave temporary/backup files (keep .gtkw to save signal layouts!)
+*.gtkw.bak
+*.sav.bak
+
+# RISC-V Toolchain / Firmware build artifacts
+# (Keep .c, .s, .S, and linker .ld files; ignore compiled binaries)
+*.o
+*.elf
+*.bin
+*.exe
+*.out
+*.map
+*.dump
+*.dis
+
+# Memory initialization files (Uncomment ONLY if your Makefile generates them automatically)
+# *.hex
+# *.mem
+
+# OS and Editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~
