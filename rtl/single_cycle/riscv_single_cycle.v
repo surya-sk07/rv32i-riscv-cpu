@@ -39,6 +39,10 @@ module riscv_single_cycle #(
     wire [31:0] dmem_rdata;
     reg  [31:0] wb_data;
 
+    wire [3:0]  dmem_wmask;
+    wire [31:0] dmem_wdata;
+    wire [31:0] load_data;
+
     // Branch evaluation (all 6 RV32I branch types)
     reg branch_taken;
     always @(*) begin
@@ -73,7 +77,7 @@ module riscv_single_cycle #(
     always @(*) begin
         case (result_src)
             2'b00:   wb_data = alu_result;
-            2'b01:   wb_data = dmem_rdata;
+            2'b01:   wb_data = load_data;
             2'b10:   wb_data = pc_plus_4;
             default: wb_data = alu_result;
         endcase
@@ -111,9 +115,24 @@ module riscv_single_cycle #(
         .lt_signed(alu_lt_s), .lt_unsigned(alu_lt_u)
     );
 
+    lsu_align u_lsu (
+        .funct3(funct3),
+        .addr_offset(alu_result[1:0]),
+        .mem_write(mem_write),
+        .rs2_data(rs2_data),
+        .dmem_rdata(dmem_rdata),
+        .wmask(dmem_wmask),
+        .wdata_aligned(dmem_wdata),
+        .load_data(load_data)
+    );
+
     dmem #(.WORDS(DMEM_WORDS)) u_dmem (
-        .clk(clk), .we(mem_write),
-        .addr(alu_result), .wdata(rs2_data), .rdata(dmem_rdata)
+        .clk(clk),
+        .we(mem_write),
+        .wmask(dmem_wmask),
+        .addr(alu_result),
+        .wdata(dmem_wdata),
+        .rdata(dmem_rdata)
     );
 
     assign pc_out         = pc;
